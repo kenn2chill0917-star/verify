@@ -43,10 +43,15 @@ implements.
 
 ## Deployment
 
+Set **Settings → Pages → Source** to **GitHub Actions** and allow `main` in the
+`github-pages` environment's deployment branch policy.
 [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) publishes the
-repository to GitHub Pages on every push to `main`, and can also be triggered manually. The
-whole repository is uploaded as the Pages artifact, so each verifier is reachable at its
-own path — for example `/dice.html`.
+repository on every push to `main`. For a manual deployment, select `main` when running
+the workflow. To retry a failure, use **Re-run failed jobs** on the workflow run; each
+attempt uploads its own Pages artifact.
+
+The whole repository is uploaded, so each verifier is reachable at its own path — for
+example `/dice.html`.
 
 ## License
 
