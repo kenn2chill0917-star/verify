@@ -35,6 +35,7 @@ PORT=3000 npm start
 | `lib/` | Vendored browser assets (Bootstrap, jQuery, React, Vue, crypto-js, …) |
 | `serve.mjs` | The static dev server behind `npm start` |
 | `src/`, `examples/`, `Cargo.toml` | The `solanagun-quic` Rust crate — see [SOLANAGUN-QUIC.md](SOLANAGUN-QUIC.md) |
+| `examples/python/` | Authenticated Yellowstone gRPC `GetSlot` client — see [examples/python/README.md](examples/python/README.md) |
 | `.github/workflows/` | CI and deployment |
 
 [blackjack_readme.md](blackjack_readme.md) documents the rules the blackjack verifier
