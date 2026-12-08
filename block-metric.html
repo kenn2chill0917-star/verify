@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Block Metric MVP Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0d12;
+      --card: #161924;
+      --text: #e8ebf3;
+      --muted: #9aa3b5;
+      --accent: #6ea8fe;
+      --danger: #ff6b6b;
+      --ok: #2ecc71;
+      --border: #2b3142;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+    }
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    h1 { margin: 0 0 .25rem; font-size: 1.4rem; }
+    .muted { color: var(--muted); font-size: .95rem; }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: .75rem;
+      align-items: end;
+      margin-top: .75rem;
+    }
+    label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .3rem; }
+    input, select, button {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .6rem .7rem;
+      background: #10131d;
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: #0a162f;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status { font-size: .95rem; min-height: 1.2rem; }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--ok); }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      max-height: 500px;
+      overflow: auto;
+      font-size: .85rem;
+      background: #0f1320;
+      border-radius: 10px;
+      padding: .8rem;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Block Metric MVP Dashboard</h1>
+      <p class="muted">
+        Live on-chain lookup (currently supported: <strong>Solana</strong>). Verified values come from direct RPC calls;
+        derived calculations are labeled separately.
+      </p>
+      <form id="lookup-form">
+        <div>
+          <label for="api-base">API Base URL</label>
+          <input id="api-base" name="apiBase" type="text" value="http://localhost:8787" required>
+        </div>
+        <div>
+          <label for="network">Network</label>
+          <select id="network" name="network">
+            <option value="solana">solana</option>
+          </select>
+        </div>
+        <div>
+          <label for="address">Wallet Address</label>
+          <input id="address" name="address" type="text" placeholder="Enter Solana wallet address" required>
+        </div>
+        <div>
+          <label for="api-key">API Key (optional)</label>
+          <input id="api-key" name="apiKey" type="text" placeholder="x-api-key if required">
+        </div>
+        <div>
+          <button type="submit">Lookup wallet</button>
+        </div>
+      </form>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>Result</h2>
+      <pre id="result">No lookup yet.</pre>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("lookup-form");
+    const result = document.getElementById("result");
+    const status = document.getElementById("status");
+
+    function setStatus(message, kind) {
+      status.textContent = message;
+      status.className = `status ${kind || ""}`;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const apiBase = String(data.get("apiBase") || "").trim();
+      const network = String(data.get("network") || "").trim();
+      const address = String(data.get("address") || "").trim();
+      const apiKey = String(data.get("apiKey") || "").trim();
+
+      setStatus("Loading live blockchain data…");
+      result.textContent = "";
+
+      try {
+        const headers = {};
+        if (apiKey) headers["x-api-key"] = apiKey;
+        const response = await fetch(
+          `${apiBase}/api/v1/wallet/${encodeURIComponent(address)}?network=${encodeURIComponent(network)}&limit=20`,
+          { headers },
+        );
+        const payload = await response.json();
+        if (!response.ok) {
+          setStatus(`Lookup failed: ${payload?.error?.message || response.statusText}`, "error");
+          result.textContent = JSON.stringify(payload, null, 2);
+          return;
+        }
+        setStatus("Lookup successful. Values under result.provenance.verifiedOnChain are directly on-chain.", "ok");
+        result.textContent = JSON.stringify(payload, null, 2);
+      } catch (error) {
+        setStatus(`Lookup failed: ${error.message}`, "error");
+      }
+    });
+  </script>
+</body>
+</html>
